@@ -1,0 +1,24 @@
+{
+  "name": "@local/dsh-pstack-mode",
+  "version": "1.2.1",
+  "private": true,
+  "type": "module",
+  "description": "PStack-inspired coding preset for DeepSeek Harness.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhangmuchangqing/dsh-pstack-mode.git"
+  },
+  "homepage": "https://github.com/zhangmuchangqing/dsh-pstack-mode#readme",
+  "bugs": {
+    "url": "https://github.com/zhangmuchangqing/dsh-pstack-mode/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "policy.js", "test/runtime.cjs", "cordis.patch.yml", "skills", "locale/*.json", "icon.svg", "README.md"],
+  "engines": { "dsh": "0.2.2-rc.5" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

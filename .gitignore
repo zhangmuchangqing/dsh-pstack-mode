@@ -1,0 +1,20 @@
+# Local dependencies and generated artifacts
+node_modules/
+*.tgz
+coverage/
+
+# Local backups and acceptance evidence
+.backup*/
+.session-recovery/
+.evidence/
+evidence/
+*.log
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
