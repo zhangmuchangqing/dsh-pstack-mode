@@ -18,11 +18,42 @@ export function apply(ctx, config = {}) {
     if (owned.has(agent) || !isReviewSession(agent.session)) return;
     // Register on the exact Agent scope, with both plugin and Agent ownership.
     const disposeOwned = ctx.effect(() => agent.ctx.effect(() => {
-      const known = new Set(agent.ctx.tools.definitions(scopeParentOf(agent)).map(tool => tool.name));
-      const keep = REVIEW_TOOLS.filter(name => known.has(name));
       const disposers = [];
+      const cleanup = () => {
+        while (disposers.length) disposers.pop()();
+      };
+      let disposeRestriction;
+      let restrictionKey;
+      let syncing = false;
+      const syncRestriction = () => {
+        if (syncing) return;
+        const tools = agent.ctx.tools;
+        const parent = scopeParentOf(agent);
+        const definitions = typeof tools.definitions === 'function' ? tools.definitions(parent) : tools.getAll(parent);
+        const known = new Set(definitions.map(tool => tool.name));
+        const keep = REVIEW_TOOLS.filter(name => known.has(name));
+        const key = keep.join('\0');
+        if (key === restrictionKey) return;
+        syncing = true;
+        try {
+          // Install first: if validation fails, the previous restriction stays active.
+          const disposePrevious = disposeRestriction;
+          disposeRestriction = agent.ctx.tools.restrict({ allow: keep });
+          restrictionKey = key;
+          disposePrevious?.();
+        } finally {
+          syncing = false;
+        }
+      };
       try {
-        disposers.push(agent.ctx.tools.restrict({ allow: keep }));
+        // The registry validates allow names against tools that exist now.
+        // Reconcile on registration changes so later allowed tools stay visible.
+        syncRestriction();
+        disposers.push(() => {
+          disposeRestriction?.();
+          disposeRestriction = undefined;
+        });
+        disposers.push(agent.ctx.on('tools/change', syncRestriction));
         // A scoped registration can shadow an inherited tool. The guard also
         // denies later/unknown own-scope tools, regardless of policy ordering.
         disposers.push(agent.ctx.tools.guard(exec => reviewDenial(exec.name)));
@@ -33,12 +64,10 @@ export function apply(ctx, config = {}) {
           interpolate: false,
         }));
       } catch (error) {
-        for (const dispose of disposers.reverse()) dispose();
+        cleanup();
         throw error;
       }
-      return () => {
-        for (const dispose of disposers.reverse()) dispose();
-      };
+      return cleanup;
     }));
     owned.set(agent, disposeOwned);
   };
@@ -57,6 +86,8 @@ export function apply(ctx, config = {}) {
     name: REVIEW_PROVIDER,
     capabilities: { agentOptions: true, agentPreset: true, outputSchema: true, depthLimit: true },
     inheritsParentContext: false,
+    continuable: true,
+    // Pre-0.3 hosts still invoke this hook for a fresh review.
     async prepareContinuable() { return {}; },
   });
 }

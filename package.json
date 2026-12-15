@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-pstack-mode",
-  "version": "1.2.1",
+  "version": "1.4.1",
   "private": true,
   "type": "module",
-  "description": "PStack-inspired coding preset for DeepSeek Harness.",
+  "description": "Full-stack work mode for DeepSeek Harness: PStack engineering plus on-demand UI design.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zhangmuchangqing/dsh-pstack-mode.git"
@@ -18,7 +18,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "policy.js", "test/runtime.cjs", "cordis.patch.yml", "skills", "locale/*.json", "icon.svg", "README.md"],
-  "engines": { "dsh": "0.2.2-rc.5" },
+  "files": ["index.js", "policy.js", "test/*.cjs", "cordis.patch.yml", "skills", "vendor/minimal-ui-decider", "THIRD_PARTY_NOTICES.md", "locale/*.json", "icon.svg", "README.md"],
+  "engines": { "dsh": "0.2.2-rc.5 || 0.3.0-rc.2" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }

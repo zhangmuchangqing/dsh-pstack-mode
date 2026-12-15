@@ -1,0 +1,101 @@
+# Minimal UI Decider — UI 设计 Skill
+
+> 给 AI 编码 Agent 用的专业 UI 设计知识库，共 78 个文件。先读 SKILL.md 定模式与流程，再按需抓取单条：页面配方定结构，风格定气质，组件定构成，规范定底线，清单定交付。组件一句话派生自 components/INDEX.md 的 Use 列。
+
+## 入口
+
+- [SKILL.md](SKILL.md)：工作模式、判断层、检索流程、判断原则与文件地图
+- [README.md](README.md)：项目说明、用法、维护与来源致谢
+- [LICENSE](LICENSE)：MIT
+
+## 页面配方 pages/
+
+- [pages/INDEX.md](pages/INDEX.md)：页面配方索引、骨架登记与检索顺序
+- [落地页](pages/landing-page.md)：让陌生访客在 10 秒内懂主张，并完成一个行动
+- [仪表盘](pages/dashboard.md)：让回访用户扫一眼就知道状态，并处理异常
+- [定价页](pages/pricing.md)：让已感兴趣的人选对档位并下单
+- [认证页](pages/auth.md)：让用户零摩擦进门，失败时知道怎么补救
+- [博客与文档](pages/blog-docs.md)：让读者读完并找到下一篇或答案
+- [电商商品页](pages/ecommerce-product.md)：让买家确认就是它并完成购买
+- [移动 App 首页](pages/mobile-home.md)：让用户在 3 秒内找到下一步动作
+- [中后台查询列表页](pages/admin-list.md)：让用户按条件找到一批记录并批量处理，B 端骨架组入口
+- [AI 对话主界面](pages/ai-chat.md)：让用户发出任务并看懂生成过程与结果
+
+## 风格 styles/
+
+- [styles/INDEX.md](styles/INDEX.md)：风格索引与面板五项对照，按页面类型、行业、气质、密度过滤
+- [styles/motifs.md](styles/motifs.md)：158 条长尾母题词表，默认不推荐，点名或品牌活动场景才启用
+- [暖纸编辑](styles/warm-paper-editorial.md)：米色纸面加衬线标题，内容站到前面
+- [午夜精密](styles/midnight-precision.md)：深色底加细线和等宽数字，工程师的克制
+- [白纸终端](styles/white-terminal.md)：白底、黑字、发丝线，信息密度优先
+- [企业简洁](styles/enterprise-clean.md)：中性灰蓝、规整网格、可信赖
+- [柔和消费](styles/soft-consumer.md)：圆润、粉彩、大圆角，亲和无压力
+- [玻璃层叠](styles/glass-layered.md)：半透明浮层加背景氛围，只做一层
+- [编辑杂志](styles/magazine-bold.md)：大字排印扛大梁，黑白加一色承诺到底
+- [新野兽派](styles/neo-brutalist.md)：粗边框、高对比、故意不精致
+- [自然有机](styles/natural-organic.md)：大地色、柔和曲线、真实摄影
+- [数据密集后台](styles/data-dense.md)：小字号、密表格、状态色克制
+- [奢华留白](styles/luxury-whitespace.md)：极少元素、细字体、大量空白定价
+- [移动活泼](styles/playful-mobile.md)：大触控目标、明快色块、微交互丰富
+- [复古怀旧](styles/retro-nostalgia.md)：年代字体与配色，质感优先于效率
+- [AI 原生](styles/ai-native.md)：对话为中心，生成状态与引用是一等公民
+
+## 组件 components/
+
+- [components/INDEX.md](components/INDEX.md)：组件索引，Use/Avoid/时长/能量/口语说法路由
+- [顶部导航](components/nav-topbar.md)：层级浅、入口不超过 6 个的站点
+- [侧边导航](components/nav-sidebar.md)：入口 6 个以上、需常驻定位的工具
+- [主张型首屏](components/hero-statement.md)：主张本身足够强的首屏
+- [氛围型首屏](components/hero-atmosphere.md)：品牌、AI、活动首屏需记忆点
+- [便当功能格](components/bento-features.md)：功能有主次且每项有视觉证据
+- [聚光卡片](components/card-spotlight.md)：深色功能卡组需引导视线
+- [定价表](components/pricing-table.md)：多档订阅需横向比较
+- [AI 输入栏](components/ai-composer.md)：生成类产品的核心输入
+- [表单字段](components/form-field.md)：一切需填写的字段
+- [骨架屏](components/skeleton-loading.md)：结构已知、等待超 300ms
+- [空状态](components/empty-state.md)：确定无数据且有下一步
+- [轻提示](components/toast.md)：不需决策的结果告知
+- [主按钮](components/button-primary.md)：一屏唯一核心行动
+- [文字逐行揭示](components/text-reveal.md)：首屏标题本身是核心信息
+- [图表卡](components/chart-card.md)：指标需看趋势与对比基线
+- [数字滚动](components/number-ticker.md)：真实数字本身是卖点
+- [模态弹窗](components/modal-dialog.md)：不可逆确认、短表单、必须先决策
+- [开关与复选](components/toggle-switch.md)：开关即时生效，复选提交生效
+- [思考指示](components/agent-thinking.md)：等待数秒以上且过程可描述
+- [任务流](components/agent-task-flow.md)：超过 10s 的多步任务
+- [引用溯源](components/agent-citation.md)：事实性生成需核对依据
+- [生成状态](components/agent-generating.md)：生成内容逐步呈现
+- [计划审批卡](components/agent-plan-approval.md)：长任务执行前需确认方向
+- [高风险审批卡](components/agent-risk-approval.md)：不可逆或影响他人的动作
+- [检查点回溯](components/agent-checkpoint-rollback.md)：长任务可能走偏、需后悔药
+- [消息分支选择器](components/agent-branch.md)：编辑或重生成产生多版本需切回
+- [排队消息与待办](components/agent-queue.md)：生成中连发或待办成串
+- [生成物预览面](components/agent-artifact.md)：文档页面图表等产物需预览改版导出
+- [上下文占用指示](components/agent-context-usage.md)：长对话上下文有限且影响质量
+
+## 规范 references/
+
+- [反 AI 味清单](references/anti-slop.md)：55 条逐条扫描，默认脸家族 28 到 34，命中即改或登记豁免
+- [交付前自检清单](references/checklist.md)：165 项十六组加审计与换风格台账，门禁四态报告
+- [色彩规范](references/color.md)：Radix 色阶、语义令牌、强调配额与对比度底线
+- [排印与文案规范](references/typography.md)：字号阶与最小字号口径、行高行长、混排，及界面文案纪律
+- [布局规范](references/layout.md)：网格、间距阶梯、边框与阴影档位、响应式与约束链
+- [动效规范](references/motion.md)：预算与配额、时长缓动表、打断编排、减动效与降级参数
+- [基础组件规范](references/components.md)：通用底线、状态矩阵、选用分工、图标与条目格式
+- [细节规范](references/details.md)：间距倍率、悬停焦点、布局稳定性、触控口径表、光学平衡、移动原生感
+- [行业门控与证据先行](references/industries.md)：十行业下限与素材轴，及真实屏幕与实验的读法
+- [周边表面](references/surfaces.md)：OG 图、App 图标、发布视频、图示、幻灯片、静态海报与生成图简报
+- [平台实现层](references/modern-web.md)：现代 Web 原生能力与 Baseline 兼容分级
+- [Figma 互操作与还原](references/figma.md)：变量与契约对账、裸值审计、抽取实测、设计文件即 API、guidelines 导出、还原与素材 manifest
+- [既有系统与组件注册表](references/existing-systems.md)：B2B 选型与适配协议、系统 agent 接口核查、注册表条目写法与安装前审计
+- [智能体界面行为层](references/agent-surfaces.md)：对话行为（消息树、编辑、动作）、运行时生成 UI 与代码表面规格
+
+## 模板 templates/
+
+- [DESIGN.md](templates/DESIGN.md)：项目设计系统模板，YAML 令牌加正文，含自由度与参照差异点
+- [PRODUCT.md](templates/PRODUCT.md)：产品上下文模板，产品、用户、任务、场景与约束
+- [direction-card.md](templates/direction-card.md)：方向卡模板，方向规格与语气五拨盘
+
+## 示例 examples/
+
+- [完整示例](examples/examples.md)：认知成长落地页、SaaS 数据仪表盘、养老产品移动 App 三例完整走通

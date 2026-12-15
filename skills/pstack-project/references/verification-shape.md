@@ -48,4 +48,4 @@ disable-model-invocation: false
 
 ## 首次证明记录
 
-逐项列 Launch、Doctor、Drive、Evidence、Cleanup 和 DSH 实际发现的状态，使用 [报告协议](../../pstack-runbook/references/report.md) 的检查编号关联命令、退出码、关键输出和证据，不另建重复执行记录。注明只跑了哪些功能，草稿与已执行结果分开。
+逐项列 Launch、Doctor、Drive、Evidence、Cleanup 和 DSH 实际发现的状态。按 PStack Runbook 的报告协议，用检查编号关联命令、退出码、关键输出和证据，不另建重复执行记录。生成的项目技能要能独立说明怎么记录结果，不要在其中生成指向 PStack 安装目录的相对链接。注明只跑了哪些功能，草稿与已执行结果分开。

@@ -9,19 +9,24 @@ const r = createRequire(path.join(process.env.DSH_INSTALL_DIR, 'package.json'));
 const { Context, Service } = r('@deepseek-ai/cordis');
 const { SystemPrompt } = r('@deepseek-ai/dsh-system-prompt');
 const { ToolsService, defineTool } = r('@deepseek-ai/dsh-tools');
-const executor = r('@deepseek-ai/dsh-tool-executor-native');
+// DSH 0.3 selects a native root registry. 0.2 uses the standalone executor.
+const nativeTools = typeof ToolsService.prototype.setRoot === 'function'
+  ? r('@deepseek-ai/dsh-tool-registry-native')
+  : r('@deepseek-ai/dsh-tool-executor-native');
 const { createScope, scopeTarget } = r('@deepseek-ai/dsh-scope');
 const pkg = path.resolve(__dirname, '..');
 let passed = 0;
 function check(name, assertion) { assertion(); passed++; console.log(`PASS ${name}`); }
 (async () => {
+  const hadInstallDir = Object.prototype.hasOwnProperty.call(process.env, 'DSH_INSTALL_DIR');
   const installDir = process.env.DSH_INSTALL_DIR;
   let policy;
   try {
     delete process.env.DSH_INSTALL_DIR;
     policy = await import(pathToFileURL(path.join(pkg, 'index.js')).href);
   } finally {
-    process.env.DSH_INSTALL_DIR = installDir;
+    if (hadInstallDir) process.env.DSH_INSTALL_DIR = installDir;
+    else delete process.env.DSH_INSTALL_DIR;
   }
   check('Host plugin imports without shell environment variables', () => assert.equal(typeof policy.apply, 'function'));
   const rules = await import(pathToFileURL(path.join(pkg, 'policy.js')).href);
@@ -38,9 +43,13 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
       });
     }
   }
+  if (SystemPrompt.inject?.includes('sessionProjections')) {
+    await root.plugin(r('@deepseek-ai/dsh-session-data-persisted').default);
+    await root.plugin(r('@deepseek-ai/dsh-session-projection').default);
+  }
   await root.plugin(SystemPrompt);
   await root.plugin(ToolsService);
-  await root.plugin(executor);
+  await root.plugin(nativeTools);
   await root.plugin(Agents);
   await root.plugin(Backends);
   let harness;
@@ -77,6 +86,37 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
   check('own-scope allowed capability does not break restriction setup', () => assert(harness.tools.get('browser_tabs', review)));
   check('review retains read', () => assert(harness.tools.get('read', review)));
   check('review retains permission-governed shell', () => assert(harness.tools.get('pwsh', review)));
+  const disposeLateAllowed = register(harness, 'read_image');
+  check('later allowed global capability becomes visible', () => assert(harness.tools.get('read_image', review)));
+  const disposeLateMutator = register(harness, 'late_mutator');
+  check('later unknown global capability stays hidden', () => {
+    assert.equal(harness.tools.get('late_mutator', review), undefined);
+    assert(harness.tools.get('late_mutator', normal));
+  });
+  disposeLateAllowed();
+  check('disposed late capability leaves the restriction', () => assert.equal(harness.tools.get('read_image', review), undefined));
+  disposeLateMutator();
+  const originalRestrict = harness.tools.restrict;
+  const restrictionFailure = new Error('restriction failure fixture');
+  let failNextRestriction = true;
+  harness.tools.restrict = function (filter) {
+    if (failNextRestriction) {
+      failNextRestriction = false;
+      throw restrictionFailure;
+    }
+    return originalRestrict.call(this, filter);
+  };
+  try {
+    assert.throws(() => register(harness, 'glob'), error =>
+      error === restrictionFailure || (error instanceof AggregateError &&
+        error.errors.length === 1 && error.errors[0] === restrictionFailure));
+  } finally {
+    harness.tools.restrict = originalRestrict;
+  }
+  check('failed restriction replacement cannot expose denied tools', () => {
+    assert.equal(harness.tools.get('edit', review), undefined);
+    assert(harness.tools.get('read', review));
+  });
   const run = async (agent, name) => {
     const result = await harness.tools.execute({ agent, calls: [{ type: 'tool-call', id: `call-${passed}`, name, arguments: '{}' }], signal: new AbortController().signal });
     return result.results[0].result;
@@ -94,7 +134,7 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
   const denied = await run(review, 'write');
   check('hidden write cannot execute', () => { assert.equal(denied.isError, true); assert.equal(bodies, beforeDenied); });
   // A nearer scoped registration is exempt from restrict(); guard must still deny.
-  register(review.ctx, 'write');
+  const disposeScopedWrite = register(review.ctx, 'write');
   const scopedWrite = await run(review, 'write');
   check('guard blocks own-scope write shadow', () => { assert.equal(scopedWrite.isError, true); assert.equal(bodies, beforeDenied); });
   register(review.ctx, 'unknown_mutator');
@@ -112,14 +152,46 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
   check('implementation prompt is unaffected', () => assert(!otherPrompt.sections.some(s => s.name === 'pstack:verification-role')));
   check('ordinary root prompt cannot forge role', () => assert.equal(rules.isReviewSession({ header: {}, ownEvents: () => [descriptor(rules.REVIEW_PROVIDER)] }), false));
   check('later descriptor cannot erase review identity', () => assert.equal(rules.isReviewSession({header:{origin:'subagent'},ownEvents:()=>[descriptor(rules.REVIEW_PROVIDER),descriptor('spawn')]}),true));
+  check('first ordinary descriptor remains authoritative', () => assert.equal(rules.isReviewSession({header:{origin:'subagent'},ownEvents:()=>[descriptor('spawn'),descriptor(rules.REVIEW_PROVIDER)]}),false));
   check('unsupported review descriptor fails closed', () => assert.throws(() => rules.isReviewSession({ header: { origin: 'subagent' }, ownEvents: () => [{ ...descriptor(rules.REVIEW_PROVIDER), data: { ...descriptor(rules.REVIEW_PROVIDER).data, version: 999 } }] })));
+  const failedReview = makeAgent('review-attach-failure', rules.REVIEW_PROVIDER);
+  // Duplicate section names no longer guarantee a failure on DSH 0.3.
+  // Fail at the same registration point, after the guard and restriction are installed.
+  const promptService = failedReview.ctx.systemPrompt;
+  const originalSection = promptService.section;
+  const sectionFailure = new Error('verification section registration failed');
+  promptService.section = function (section) {
+    if (section.name === 'pstack:verification-role') throw sectionFailure;
+    return originalSection.call(this, section);
+  };
+  try {
+    await assert.rejects(root.serial(scopeTarget(failedReview, failedReview), 'agent/created', { agent: failedReview, source: 'test' }), error => error === sectionFailure);
+  } finally {
+    promptService.section = originalSection;
+  }
+  check('failed attach rolls back inherited restriction', () => assert(harness.tools.get('edit', failedReview)));
+  const beforeFailedWrite = bodies;
+  const failedWrite = await run(failedReview, 'write');
+  check('failed attach rolls back guard', () => {
+    assert.equal(failedWrite.isError, false);
+    assert.equal(bodies, beforeFailedWrite + 1);
+  });
+  await root.serial(scopeTarget(failedReview, failedReview), 'agent/created', { agent: failedReview, source: 'test' });
+  check('attach succeeds after the failure cause is removed', () => assert.equal(harness.tools.get('edit', failedReview), undefined));
   await fiber.dispose();
   check('unload withdraws backend admission', () => assert(!harness.subagents.providers.has('pstack-review')));
+  const beforeUnloadedWrite = bodies;
+  const unloadedWrite = await run(review, 'write');
+  check('unload removes own-scope guards', () => {
+    assert.equal(unloadedWrite.isError, false);
+    assert.equal(bodies, beforeUnloadedWrite + 1);
+  });
   // Dispose the own-scope write fixture so inherited tool lookup can be tested.
+  disposeScopedWrite();
   check('unload removes inherited restrictions', () => assert(harness.tools.get('edit', newReview)));
   const reloaded = root.plugin(policy, policyConfig); await reloaded;
   check('reload restricts resident reviewers again', () => assert.equal(harness.tools.get('edit', newReview), undefined));
-  await resumed.dispose(); await newReview.dispose(); await review.dispose(); await normal.dispose(); await main.dispose();
+  await failedReview.dispose(); await resumed.dispose(); await newReview.dispose(); await review.dispose(); await normal.dispose(); await main.dispose();
   await reloaded.dispose(); await root.fiber.dispose();
   const yaml = r('yaml');
   const text = fs.readFileSync(path.join(pkg, 'cordis.patch.yml'), 'utf8');
@@ -133,9 +205,105 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
   check('review uses same preset and internal backend', () => assert.deepEqual(toolConfig, { provider: 'pstack-review', toolName: 'pstack_review', agentPreset: 'pstack' }));
   check('review tool accepts current installed schema', () => r('@deepseek-ai/dsh-tool-subagent').Config(toolConfig));
   check('old verifier tool and preset are absent from active patch', () => assert(!/pstack_verify|pstack-verifier/.test(text)));
-  check('preset description names the merged workflow', () => assert(['需求澄清', '实现', '审查', '验证'].every(word => config.description.includes(word))));
+  check('preset displays the new name without changing identity', () => {
+    assert.equal(config.name, '全栈工作模式');
+    assert(['UI', '实现', '审查', '验证'].every(word => config.description.includes(word)));
+  });
+  const persona = config.plugins.find(row => row.id === 'persona').config.prefix;
+  const runbook = fs.readFileSync(path.join(pkg, 'skills/pstack-runbook/SKILL.md'), 'utf8');
+  check('preset and runbook document opt-in UI routing', () => {
+    assert.match(persona, /load pstack-ui only when the task needs UI design judgment/i);
+    assert.match(runbook, /纯后端、CLI、库任务不加载此技能或知识库/);
+    assert.match(runbook, /只读审计与仅方案不写项目文件/);
+  });
+  const skillHost = new Context();
+  try {
+    await skillHost.plugin(r('@deepseek-ai/dsh-skill').default);
+    await skillHost.plugin(r('@deepseek-ai/dsh-skill-filesystem'), {
+      includeDefaultRoots: false,
+      customSkillDirs: [path.join(pkg, 'skills')],
+      watch: false,
+    });
+    const options = { cwd: pkg };
+    const expectedSkills = ['pstack-blast-radius', 'pstack-correct', 'pstack-project', 'pstack-reflect', 'pstack-runbook', 'pstack-trail', 'pstack-ui'];
+    const catalog = await skillHost.skills.list(options);
+    check('isolated DSH catalog exposes all seven PStack skills and no vendor entry', () => {
+      assert.deepEqual(catalog.map(entry => entry.name).sort(), expectedSkills);
+    });
+    const loaded = new Map();
+    for (const name of expectedSkills) {
+      const skill = await skillHost.skills.get(name, options);
+      check(`real DSH registry loads ${name} from the bundle`, () => {
+        assert.equal(skill?.name, name);
+        assert(skill.invocation.modelInvocable);
+        assert.equal(skill.resourceBase?.kind, 'directory');
+        assert.equal(path.resolve(skill.resourceBase.path), path.join(pkg, 'skills', name));
+        assert(skill.content.trim());
+      });
+      loaded.set(name, skill);
+    }
+    check('loaded runbook routes npm plugins to the bundled release workflow', () => {
+      const book = loaded.get('pstack-runbook');
+      assert.match(book.content, /\]\(references\/npm-release\.md\)/);
+      const readResource = relative => fs.readFileSync(path.join(book.resourceBase.path, relative), 'utf8');
+      const guide = readResource('references/npm-release.md');
+      for (const resource of ['npm-release/setup.mjs', 'npm-release/publish.yml.tpl']) {
+        assert(guide.includes(`](../${resource})`), resource);
+        assert(readResource(resource).trim(), resource);
+      }
+    });
+    const ui = loaded.get('pstack-ui');
+    const vendorRoot = path.join(pkg, 'vendor/minimal-ui-decider');
+    check('UI skill supports explicit invocation and documents four modes', () => {
+      assert(ui.invocation.userInvocable);
+      assert.match(ui.content, /新建[\s\S]+打磨[\s\S]+审计[\s\S]+换风格/);
+    });
+    check('UI adaptation carries the latest explicit decisions and friction evidence rules', () => {
+      assert.match(ui.content, /参考方向、颜色决策、字体决策、布局意图/);
+      assert.match(ui.content, /happy-path 点击数、字段数的预算假设/);
+      assert.match(ui.content, /评分表.*在看结果前固定/);
+      assert.match(ui.content, /不能抵消失败的正确性或无障碍门槛/);
+    });
+    check('UI acceptance preserves narrow-screen guidance and independent-verification protocol', () => {
+      assert.match(ui.content, /390 CSS px[\s\S]+两列或纵向布局/);
+      assert.match(ui.content, /VERIFIED[\s\S]+FAILED[\s\S]+INCONCLUSIVE/);
+      assert.match(ui.content, /截图盲评不是受限 `pstack_review`/);
+    });
+    check('vendored upstream contains current anti-slop and checklist coverage', () => {
+      const index = fs.readFileSync(path.join(vendorRoot, 'llms.txt'), 'utf8');
+      const antiSlop = fs.readFileSync(path.join(vendorRoot, 'references/anti-slop.md'), 'utf8');
+      const checklist = fs.readFileSync(path.join(vendorRoot, 'references/checklist.md'), 'utf8');
+      assert.match(index, /\[反 AI 味清单\].*55 条/);
+      assert.match(index, /165 项/);
+      assert.match(antiSlop, /三档/);
+      assert.match(checklist, /流程摩擦预算回归/);
+      assert.match(checklist, /快照证明语义结构与可达性/);
+    });
+    check('loaded skill resolves its vendor index, design template and acceptance references offline', () => {
+      const base = ui.resourceBase;
+      assert.equal(base.kind, 'directory');
+      const vendor = path.resolve(base.path, '../../vendor/minimal-ui-decider');
+      assert.equal(vendor, path.join(pkg, 'vendor/minimal-ui-decider'.replaceAll('/', path.sep)));
+      for (const target of ['LICENSE', 'llms.txt', 'pages/INDEX.md', 'styles/INDEX.md', 'components/INDEX.md', 'templates/DESIGN.md', 'references/checklist.md', 'references/anti-slop.md', 'references/existing-systems.md', 'styles/motifs.md']) {
+        assert(fs.readFileSync(path.join(vendor, target), 'utf8').trim(), target);
+      }
+      const index = fs.readFileSync(path.join(vendorRoot, 'llms.txt'), 'utf8');
+      for (const [, relative] of index.matchAll(/\]\(([\w./-]+)\)/g)) {
+        const target = path.resolve(vendor, relative);
+        assert(target.startsWith(vendor + path.sep), relative);
+        assert(fs.statSync(target).isFile(), relative);
+      }
+    });
+  } finally {
+    await skillHost.fiber.dispose();
+  }
   const verification = fs.readFileSync(path.join(pkg, 'skills/pstack-runbook/references/verification.md'), 'utf8');
   check('release keeps separate baseline and target gates', () => { assert(verification.includes('发布或用户明确要求前后对比时，必须分别检查')); assert(verification.includes('将基线检查单独标为 `INCONCLUSIVE`')); });
+  const trail = fs.readFileSync(path.join(pkg, 'skills/pstack-trail/SKILL.md'), 'utf8');
+  check('trail evidence labels are not verdict states', () => {
+    assert(trail.includes('只是证据来源标记，不属于 `verdict` 的取值'));
+    assert(trail.includes('条目标 `[inherited]` 且 `verdict: INCONCLUSIVE`'));
+  });
   const manifest = JSON.parse(fs.readFileSync(path.join(pkg, 'package.json'), 'utf8'));
   check('runtime exports exist', () => { assert(fs.existsSync(path.join(pkg, manifest.exports['.']))); assert(manifest.files.includes('policy.js')); });
   console.log(`\n${passed} integration checks passed; real installed DSH runtime ${r('@deepseek-ai/dsh/package.json').version}`);
