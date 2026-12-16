@@ -1,6 +1,7 @@
 /** Host policy for the internal review provider; no second Agent preset. */
 import { createRequire } from 'node:module';
 import { isReviewSession, reviewDenial, REVIEW_PROMPT, REVIEW_TOOLS, REVIEW_PROVIDER } from './policy.js';
+import { installEnvelopeRuntime } from './review-runtime.js';
 
 export const name = 'pstack-review-policy';
 export const inject = ['tools', 'systemPrompt', 'agents', 'subagents'];
@@ -90,4 +91,5 @@ export function apply(ctx, config = {}) {
     // Pre-0.3 hosts still invoke this hook for a fresh review.
     async prepareContinuable() { return {}; },
   });
+  installEnvelopeRuntime(ctx, config.reviewEnvelope ?? 'off', createRequire(config.scopeModule));
 }

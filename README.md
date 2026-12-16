@@ -1,6 +1,6 @@
 # 全栈工作模式
 
-DeepSeek Harness 的单一编程预设，整合需求澄清、实现、审查、独立验证与证据报告。当前版本为 **1.4.1**，声明兼容 DSH **0.2.2-rc.5** 和 **0.3.0-rc.2**。本次运行时和冷恢复测试使用 DSH Desktop **0.3.0-rc.2**。
+DeepSeek Harness 的单一编程预设，整合需求澄清、实现、审查、独立验证与证据报告。当前为 **1.5.0-rc.2 候选版**，基线是 1.4.1。旧默认能力继续声明兼容 DSH **0.2.2-rc.5** 和 **0.3.0-rc.2**；新增可选结构化回报仅针对 **0.3.0-rc.2** 验证，0.2.2 新能力未验证，不应启用。候选尚未通过真实模型 held-out 评测，不自动替换活动旧版。
 
 ## 安装
 
@@ -39,7 +39,19 @@ git clone https://github.com/zhangmuchangqing/dsh-pstack-mode.git
 
 已有会话可能保留旧预设修订。旧独立验证预设不再提供，历史会话记录保留。停用策略会撤下新验证入口，但不撤销已开始的命令或已有会话；先结束验证任务再停用或更新，不继续把缺少策略的旧会话当作受限验证者。冷恢复在策略已启用时按原角色重新安装限制。
 
+兼容注意：同一 Host 进程内，已经绑定的 Agent 可保留其预设修订；进程重启后不会保存旧实现代码，冷恢复按记录的预设 ID 采用当时的定义。不能承诺升级后所有旧会话永远运行旧代码。因此候选仍须独立验证、保留稳定 bundle，并在回退后使用新建会话核对；不要依赖历史会话记录充当旧插件代码备份。
+
 ## 回归测试
+
+### 兼容保留增量
+
+原主剧本、七个技能、workflow/spawn/fork、UI 资料、npm 发布资源、独立角色白名单、旧 Trail schema 1 和默认模型继承均保留。新增投入档位只减少重复流程，不覆盖用户要求和旧风险门槛。详见 [兼容与评测](eval/README.md)。候选不默认启用 PTC、Tool Search、目录/输出截断或轻量模型路由。
+
+Host 行 `pstack-review-policy` 可选配置 `reviewEnvelope: off | shadow | enforce`，默认 off，原配置文件未改。修改需通过正常 bundle 配置机制，不能用提示词代替。shadow/enforce 在新建 pstack 验证者内提供语义校验的 structured_output（不覆盖已有宿主结构工具），在其父 pstack Agent 提供 pstack_review_status。只读取父侧直接子会话，不扫描历史。该实验没有自动发布/自然语言完成硬阻断；签名与格式有效也不证明事实，Lead 必须核证据。要回退先结束当前验证，再恢复 off 并用新会话验证；不删除历史数据。旧稳定副本仍应保留。
+
+新增测试命令：`node test/review-envelope.cjs`、`node test/ownership.cjs`、`node test/preserve-docs.cjs`；`test/review-runtime.cjs` 与 `test/review-lifecycle.cjs` 使用与下方相同的 Electron Node 环境。它们检验格式、真实 Cordis 工具管道、结构化捕获/冷恢复和静态保留条件，不等同模型行为评测。
+
+`test/revision-rollback.cjs <旧版包绝对目录>` 同样使用安装版 Electron Node；它在隔离 Cordis registry 中验证旧定义→候选定义→旧定义的修订保留及新 Agent 绑定，零模型调用，只含真实 persona/review 子列表，不等于完整 profile 安装或跨进程回退验收。
 
 - [运行时回归](test/runtime.cjs)：真实 Cordis 作用域、工具注册和派发、验证限制及七个技能的发现与加载。
 - [生命周期回归](test/lifecycle.cjs)：真实 `pstack_review` 创建、持久化及冷恢复；只使用隔离临时数据和本地测试模型，不调用远端模型。
