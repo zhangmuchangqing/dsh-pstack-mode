@@ -206,7 +206,7 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
   check('review tool accepts current installed schema', () => r('@deepseek-ai/dsh-tool-subagent').Config(toolConfig));
   check('old verifier tool and preset are absent from active patch', () => assert(!/pstack_verify|pstack-verifier/.test(text)));
   check('preset displays the new name without changing identity', () => {
-    assert.equal(config.name, '全栈工作模式');
+    assert.equal(config.name, 'psatck编程模式');
     assert(['UI', '实现', '审查', '验证'].every(word => config.description.includes(word)));
   });
   const persona = config.plugins.find(row => row.id === 'persona').config.prefix;

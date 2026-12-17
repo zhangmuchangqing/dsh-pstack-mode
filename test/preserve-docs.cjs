@@ -40,8 +40,9 @@ async function main() {
   ]);
   const manifest = JSON.parse(read('package.json'));
   assert.equal(manifest.name, '@local/dsh-pstack-mode');
-  assert.equal(manifest.engines.dsh, '0.2.2-rc.5 || 0.3.0-rc.2');
-  contains('cordis.patch.yml', ['id: pstack', 'name: 全栈工作模式', 'toolName: pstack_review', 'provider: pstack-review', 'toolName: subagent', 'workflow', "process.platform === 'win32'", "process.platform !== 'win32'"]);
+  assert.equal(manifest.version, '1.5.0-rc.3');
+  assert.equal(manifest.engines.dsh, '0.2.2-rc.5 || 0.3.0-rc.3');
+  contains('cordis.patch.yml', ['id: pstack', 'name: psatck编程模式', 'toolName: pstack_review', 'provider: pstack-review', 'toolName: subagent', 'workflow', "process.platform === 'win32'", "process.platform !== 'win32'"]);
   for (const skill of ['runbook', 'ui', 'project', 'blast-radius', 'trail', 'correct', 'reflect']) {
     contains(`skills/pstack-${skill}/SKILL.md`, [`name: pstack-${skill}`]);
   }

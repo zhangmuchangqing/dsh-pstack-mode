@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Full-stack work mode",
-    "description": "Select Full-stack work mode in a new session. It keeps PStack engineering playbooks and independent verification, and loads UI design guidance only for relevant tasks."
+    "title": "psatck coding mode",
+    "description": "Select psatck coding mode in a new session. It keeps PStack engineering playbooks and independent verification, and loads UI design guidance only for relevant tasks."
   }
 }

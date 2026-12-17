@@ -1,6 +1,6 @@
-# 全栈工作模式
+# psatck编程模式
 
-DeepSeek Harness 的单一编程预设，整合需求澄清、实现、审查、独立验证与证据报告。当前为 **1.5.0-rc.2 候选版**，基线是 1.4.1。旧默认能力继续声明兼容 DSH **0.2.2-rc.5** 和 **0.3.0-rc.2**；新增可选结构化回报仅针对 **0.3.0-rc.2** 验证，0.2.2 新能力未验证，不应启用。候选尚未通过真实模型 held-out 评测，不自动替换活动旧版。
+DeepSeek Harness 的单一编程预设，整合需求澄清、实现、审查、独立验证与证据报告。当前为 **1.5.0-rc.3**；声明兼容 DSH **0.2.2-rc.5** 和 **0.3.0-rc.3**。原可选结构化回报仅在 **0.3.0-rc.2** 验证；0.2.2 和 0.3.0-rc.3 上的新能力未验证，不应启用。候选尚未通过真实模型 held-out 评测，不自动替换活动旧版。
 
 ## 安装
 
@@ -10,7 +10,7 @@ git clone https://github.com/zhangmuchangqing/dsh-pstack-mode.git
 
 1. 在 DeepSeek Harness 中打开 **插件 → 添加插件**，选择本地目录安装，并选中克隆得到的 `dsh-pstack-mode` 目录。
 2. 确认插件已启用，然后新建会话。
-3. 在工作区旁的 **Agent 预设** 菜单选择 **全栈工作模式**。
+3. 在工作区旁的 **Agent 预设** 菜单选择 **psatck编程模式**。
 
 本项目通过本地目录作为 DSH bundle 安装，不需要在仓库内安装 npm 依赖。更新时在克隆目录执行 `git pull`，再通过 DSH 插件管理应用更新；更新后使用新建会话。
 
@@ -18,7 +18,7 @@ git clone https://github.com/zhangmuchangqing/dsh-pstack-mode.git
 
 直接描述要完成的事情，给出验收条件更好。预设先选剧本，再按任务风险安排调查、实现、复查和验证。
 
-全栈工作模式是原 PStack 编程模式的新显示名称。预设 ID `pstack`、包名 `@local/dsh-pstack-mode` 和审查入口 `pstack_review` 不变。页面新建、打磨、审计或换风格按需加载 [UI 设计技能](skills/pstack-ui/SKILL.md)，离线使用随包的 Minimal UI Decider。知识库更新至上游提交 `a3c38a7`，含 55 条反 AI 味规则和 165 项验收条目；PStack 技能按需检索，并保留本模式的权限与验证边界。审计和仅方案不修改项目；纯后端任务不加载 UI 知识库；局部界面缺陷仍走原修复流程。完整 UI 交付分别记录真实工程、交互和视觉证据，无法实测的必要检查标为 `INCONCLUSIVE`。来源见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+psatck编程模式保留预设 ID `pstack`、包名 `@local/dsh-pstack-mode` 和审查入口 `pstack_review`。页面新建、打磨、审计或换风格按需加载 [UI 设计技能](skills/pstack-ui/SKILL.md)，离线使用随包的 Minimal UI Decider。知识库更新至上游提交 `a3c38a7`，含 55 条反 AI 味规则和 165 项验收条目；PStack 技能按需检索，并保留本模式的权限与验证边界。审计和仅方案不修改项目；纯后端任务不加载 UI 知识库；局部界面缺陷仍走原修复流程。完整 UI 交付分别记录真实工程、交互和视觉证据，无法实测的必要检查标为 `INCONCLUSIVE`。来源见 [第三方声明](THIRD_PARTY_NOTICES.md)。
 
 开发面向 npm 的新插件时，模式会按 [npm 插件发布流程](skills/pstack-runbook/references/npm-release.md) 生成适配项目的 GitHub Actions 配置。已有插件可直接说“给这个 npm 插件接入标准发布流程，保留现有 CI”。模板支持作用域包、OIDC、摘要复查和同步延迟重试。远端发布需明确授权。
 

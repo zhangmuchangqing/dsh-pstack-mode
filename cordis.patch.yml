@@ -7,7 +7,7 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: pstack
-        name: 全栈工作模式
+        name: psatck编程模式
         description: 按任务选择工程剧本，按需接入 UI 设计，统一实现、审查与验证。
         order: 10
         plugins:
