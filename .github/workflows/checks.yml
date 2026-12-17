@@ -1,0 +1,29 @@
+name: Checks
+
+on:
+  push:
+    branches: [main, 1.5.0-release]
+  pull_request:
+    branches: [main, 1.5.0-release]
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check documentation and preservation rules
+        run: node test/preserve-docs.cjs
+      - name: Check release workflow template
+        run: node test/npm-release.cjs
+      - name: Check parallel ownership rules
+        run: node test/ownership.cjs
+      - name: Check review envelope validation
+        run: node test/review-envelope.cjs
+      - name: Verify packaged files
+        run: npm pack --dry-run --ignore-scripts --json | node test/package.cjs --pack

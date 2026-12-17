@@ -27,7 +27,7 @@ assert(read('THIRD_PARTY_NOTICES.md').includes('a3c38a74fef52f5c39d4b1f6adfed730
 console.log('PASS vendored files match upstream commit a3c38a74fef52f5c39d4b1f6adfed73010d2d21e');
 console.log('PASS 78 vendored files match the pinned snapshot');
 
-const docs = ['README.md', 'THIRD_PARTY_NOTICES.md', ...list('skills').filter(name => name.endsWith('.md'))];
+const docs = ['README.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.md', ...list('skills').filter(name => name.endsWith('.md'))];
 for (const file of docs) {
   for (const [, link] of read(file).matchAll(/\]\(<?([^\s)>]+)>?\)/g)) {
     if (/^(?:[\w+.-]+:|#|\/\/)/.test(link)) continue;

@@ -18,7 +18,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "policy.js", "review-envelope.js", "review-runtime.js", "test/*.cjs", "eval", "cordis.patch.yml", "skills", "vendor/minimal-ui-decider", "THIRD_PARTY_NOTICES.md", "locale/*.json", "icon.svg", "README.md"],
+  "files": ["index.js", "policy.js", "review-envelope.js", "review-runtime.js", "test/*.cjs", "eval", "cordis.patch.yml", "skills", "vendor/minimal-ui-decider", "THIRD_PARTY_NOTICES.md", "locale/*.json", "icon.svg", "README.md", "CONTRIBUTING.md", "CHANGELOG.md"],
   "engines": { "dsh": "0.2.2-rc.5 || 0.3.0-rc.3" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }

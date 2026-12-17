@@ -14,6 +14,12 @@ git clone https://github.com/zhangmuchangqing/dsh-pstack-mode.git
 
 本项目通过本地目录作为 DSH bundle 安装，不需要在仓库内安装 npm 依赖。更新时在克隆目录执行 `git pull`，再通过 DSH 插件管理应用更新；更新后使用新建会话。
 
+## 维护
+
+- 新贡献、分支和验证约定见 [贡献指南](CONTRIBUTING.md)。
+- 按版本追加的变更记录见 [变更日志](CHANGELOG.md)。
+- GitHub Actions 运行不需要 DSH profile 或模型凭据的静态、工具和打包检查；需要已安装 DSH Electron 的运行时/生命周期检查按下方命令在本机执行。
+
 ## 使用
 
 直接描述要完成的事情，给出验收条件更好。预设先选剧本，再按任务风险安排调查、实现、复查和验证。
