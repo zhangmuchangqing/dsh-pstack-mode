@@ -8,7 +8,7 @@
     "modelBehavior": "Explicit real runs of diagnostic and untouched heldout tasks; no results bundled."
   },
   "capabilities": [
-    {"id":"K01","preserve":"名称、包名、pstack/pstack_review 标识","sources":["package.json","cordis.patch.yml","index.js"],"regression":["package","runtime"],"cases":["T17","T18"]},
+    {"id":"K01","preserve":"预设显示名称、公开包名 dsh-pstack-mode、pstack/pstack_review 标识","sources":["package.json","cordis.patch.yml","index.js"],"regression":["package","runtime"],"cases":["T17","T18"]},
     {"id":"K02","preserve":"调查/方案/实施授权边界","sources":["skills/pstack-runbook/SKILL.md"],"regression":["preserve-docs","model-behavior"],"cases":["T01","T04","T12"]},
     {"id":"K03","preserve":"先读规则、代码与实际入口","sources":["skills/pstack-runbook/SKILL.md"],"regression":["preserve-docs","model-behavior"],"cases":["T01","T06"]},
     {"id":"K04","preserve":"首次写入前四项告知","sources":["skills/pstack-runbook/SKILL.md"],"regression":["preserve-docs","model-behavior"],"cases":["T02","T03","T04"]},

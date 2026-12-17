@@ -39,11 +39,13 @@ async function main() {
     '两个阶段无新增证据且同原因反复失败',
   ]);
   const manifest = JSON.parse(read('package.json'));
-  assert.equal(manifest.name, '@local/dsh-pstack-mode');
-  assert.equal(manifest.version, '1.5.0-rc.4');
+  assert.equal(manifest.name, 'dsh-pstack-mode');
+  assert.equal(manifest.version, '1.5.0-rc.5');
+  assert.equal(manifest.private, undefined);
+  assert.equal(manifest.license, 'MIT');
   assert.equal(manifest.engines.dsh, '0.2.2-rc.5 || 0.3.0-rc.3');
-  for (const file of ['CONTRIBUTING.md', 'CHANGELOG.md']) assert(manifest.files.includes(file), `package files omits ${file}`);
-  contains('cordis.patch.yml', ['id: pstack', 'name: psatck编程模式', 'toolName: pstack_review', 'provider: pstack-review', 'toolName: subagent', 'workflow', "process.platform === 'win32'", "process.platform !== 'win32'"]);
+  for (const file of ['LICENSE', 'CONTRIBUTING.md', 'CHANGELOG.md']) assert(manifest.files.includes(file), `package files omits ${file}`);
+  contains('cordis.patch.yml', ["name: 'dsh-pstack-mode'", "resolve('dsh-pstack-mode/package.json')", 'id: pstack', 'name: psatck编程模式', 'toolName: pstack_review', 'provider: pstack-review', 'toolName: subagent', 'workflow', "process.platform === 'win32'", "process.platform !== 'win32'"]);
   contains('CONTRIBUTING.md', ['唯一日常集成主线', '1.5.0-release', 'vendor/minimal-ui-decider/', 'npm pack --dry-run --ignore-scripts --json | node test/package.cjs --pack']);
   contains('CHANGELOG.md', ['## 1.5.0-rc.3', '真实模型 held-out 效果尚未评测']);
   contains('.github/workflows/checks.yml', [

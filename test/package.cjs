@@ -44,7 +44,7 @@ if (process.argv.includes('--pack')) {
   assert.equal(pack.name, manifest.name);
   assert.equal(pack.version, manifest.version);
   const packed = new Set(pack.files.map(file => file.path));
-  for (const file of [...docs, ...vendorFiles, ...list('skills/pstack-runbook/npm-release'), ...list('test'), 'index.js', 'policy.js', 'package.json', 'cordis.patch.yml', 'locale/zh.json', 'locale/en.json', 'icon.svg']) {
+  for (const file of [...docs, ...vendorFiles, ...list('skills/pstack-runbook/npm-release'), ...list('test'), 'index.js', 'policy.js', 'package.json', 'cordis.patch.yml', 'locale/zh.json', 'locale/en.json', 'icon.svg', 'LICENSE']) {
     assert(packed.has(file), `Missing from package: ${file}`);
   }
   assert.equal([...packed].filter(file => file.startsWith(`${vendor}/`)).length, vendorFiles.length);
