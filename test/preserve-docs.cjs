@@ -40,7 +40,7 @@ async function main() {
   ]);
   const manifest = JSON.parse(read('package.json'));
   assert.equal(manifest.name, '@local/dsh-pstack-mode');
-  assert.equal(manifest.version, '1.5.0-rc.3');
+  assert.equal(manifest.version, '1.5.0-rc.4');
   assert.equal(manifest.engines.dsh, '0.2.2-rc.5 || 0.3.0-rc.3');
   for (const file of ['CONTRIBUTING.md', 'CHANGELOG.md']) assert(manifest.files.includes(file), `package files omits ${file}`);
   contains('cordis.patch.yml', ['id: pstack', 'name: psatck编程模式', 'toolName: pstack_review', 'provider: pstack-review', 'toolName: subagent', 'workflow', "process.platform === 'win32'", "process.platform !== 'win32'"]);
