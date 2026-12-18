@@ -305,6 +305,13 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
     assert(trail.includes('条目标 `[inherited]` 且 `verdict: INCONCLUSIVE`'));
   });
   const manifest = JSON.parse(fs.readFileSync(path.join(pkg, 'package.json'), 'utf8'));
+  check('DSH range accepts supported prerelease and stable upgrades without crossing 0.4', () => {
+    const semver = r('semver');
+    const range = manifest.engines.dsh;
+    for (const version of ['0.2.2-rc.5', '0.2.2', '0.2.9', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5', '0.3.0', '0.3.1']) assert(semver.satisfies(version, range), version);
+    for (const version of ['0.2.2-rc.4', '0.3.0-rc.2', '0.4.0-rc.1', '0.4.0']) assert(!semver.satisfies(version, range), version);
+    assert(semver.satisfies(r('@deepseek-ai/dsh/package.json').version, range), 'installed DSH must satisfy the declared range');
+  });
   check('runtime exports exist', () => { assert(fs.existsSync(path.join(pkg, manifest.exports['.']))); assert(manifest.files.includes('policy.js')); });
   console.log(`\n${passed} integration checks passed; real installed DSH runtime ${r('@deepseek-ai/dsh/package.json').version}`);
 })().catch(error => { console.error(error); process.exitCode = 1; });
