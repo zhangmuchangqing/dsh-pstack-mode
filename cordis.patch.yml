@@ -28,6 +28,9 @@
               maxBytes: 65536
           - id: time-context
             name: '@deepseek-ai/dsh-time-context'
+          # Keep one-shot shell tools in the shared preset. Persistent shell
+          # packages use the same bash/pwsh names and stay out until a role-aware
+          # isolation policy exists for pstack_review.
           - id: tool-bash
             name: '@deepseek-ai/dsh-tool-bash'
             disabled: !!js process.platform === 'win32'
@@ -52,6 +55,10 @@
                 - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
+          - id: skill-office
+            name: '@deepseek-ai/dsh-skill-office'
+            config:
+              pythonEnvironment: user
           - id: command-goal
             name: '@deepseek-ai/dsh-command-goal'
           - id: tool-goal
@@ -107,6 +114,21 @@
                   provider: spawn
               - id: tool-workflow
                 name: '@deepseek-ai/dsh-tool-workflow'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |
+                    You are in PStack plan mode. Explore and design before execution, then submit a complete plan through exit_plan_mode. This is guidance, not a hard capability fence: never claim that plan mode prevented a write, and keep the active sandbox and approval policy authoritative.
+
+                    During planning, prefer read, search, runtime inspection, documentation, and bounded checks. Do not edit files, change configuration, generate tracked files, commit, publish, deploy, send external messages, create recurring schedules, or perform destructive cleanup. Do not use todo_write as a substitute for the formal plan.
+
+                    Make the plan decision-complete: goal and success criteria; implementation and non-goals; files/modules and data flow; compatibility and permission boundaries; edge cases and failure modes; tests and real verification commands; acceptance predicates; rollback and release impact. Preserve user changes and report facts, assumptions, and INCONCLUSIVE checks separately.
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo
@@ -118,5 +140,11 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
           - id: present
             name: '@deepseek-ai/dsh-tool-present'

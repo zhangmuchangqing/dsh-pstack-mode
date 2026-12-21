@@ -1,13 +1,13 @@
 # psatck编程模式
 
-DeepSeek Harness 的单一编程预设，整合需求澄清、实现、审查、独立验证与证据报告。当前为 **1.5.0-rc.6**；修正 DSH 0.3 后续 rc/stable 版本误判为不兼容的问题，声明兼容 DSH **0.2.2-rc.5 及以上的 0.2.x**、**0.3.0-rc.3 及以上的 0.3.x**。本地运行回归已确认 0.3.0-rc.3 和 0.3.0-rc.4，更高版本仍需实测。原可选结构化回报仅在 **0.3.0-rc.2** 验证；0.2.2 和 0.3.0-rc.3 上的新能力未验证，不应启用。候选尚未通过真实模型 held-out 评测，不自动替换活动旧版。
+DeepSeek Harness 的单一编程预设，整合需求澄清、实现、审查、独立验证与证据报告。当前为 **1.5.0-rc.7**；为保证新增官方能力的严格 0.3.0-rc.4 peer 依赖，声明兼容 DSH **0.3.0-rc.4 及以上的 0.3.x**，不再声称兼容 0.2.x 或更早的 0.3 rc。候选尚未通过真实模型 held-out 评测，不自动替换活动旧版。
 
 ## 安装
 
-DSH Desktop 在 **插件 → 添加插件** 中输入 `dsh-pstack-mode@1.5.0-rc.6`，安装并启用。普通 dsh web 可运行：
+DSH Desktop 在 **插件 → 添加插件** 中输入 `dsh-pstack-mode@1.5.0-rc.7`，安装并启用。普通 dsh web 可运行：
 
 ```sh
-dsh plugin --profile web add dsh-pstack-mode@1.5.0-rc.6
+dsh plugin --profile web add dsh-pstack-mode@1.5.0-rc.7
 ```
 
 也可克隆仓库后，在 **插件 → 添加插件** 中选择本地目录：
@@ -32,6 +32,16 @@ git clone https://github.com/zhangmuchangqing/dsh-pstack-mode.git
 
 直接描述要完成的事情，给出验收条件更好。预设先选剧本，再按任务风险安排调查、实现、复查和验证。
 
+## 增强能力（1.5.0-rc.7）
+
+PStack 现在按实际宿主能力接入五项增强能力，完整边界和验证方式见 [增强能力策略](docs/pstack-enhanced-capabilities.md)：
+
+- **计划模式**：用 `/plan` 或 `exit_plan_mode` 先形成可审查计划。计划模式是提示约束，不是写入权限隔离；sandbox、审批策略和 PStack 的独立审查规则仍然有效。
+- **运行时取证**：`cordis_inspect` 只读查询当前 DSH 的 Service、Tool、Config、Runtime 和 Client Slot 能力；它不能调用 Service 或修改 profile。
+- **受控调度**：在当前 Desktop profile 已挂载的 Host schedule service 可用时提供 `schedule_create/list/view/edit`；PStack 不重复注册 Host-wide service。仅在用户明确要求时创建或修改任务；预设不把 recurring schedule、发布、部署、外部消息或清理解释为自动授权；没有 Host service 时报告 `INCONCLUSIVE`。
+- **持久终端**：DSH 0.3.0-rc.4 提供 persistent Bash/PowerShell 包，但它们注册的 `bash`/`pwsh` 与 PStack one-shot shell 同名，无法在当前单一 preset 中安全地区分实现 Agent 和 `pstack_review`。因此 rc.7 默认保留 one-shot shell，持久终端记录为待独立 profile/preset 的 `INCONCLUSIVE` 能力。详见 [持久终端策略](docs/persistent-terminal-policy.md)。
+- **文档工具**：PStack 挂载 `dsh-skill-office` provider；成功加载 `office` skill 后才启用 `document_render`、`document_convert`、`document_recalculate`。这些工具还要求宿主一次性提供 Office kit；转换结果仍需 shell 复制到工作区；没有 skill/provider/Office provider 时必须报告宿主限制，不伪造成功。
+
 psatck编程模式保留预设 ID `pstack` 和审查入口 `pstack_review`，公开包名为 `dsh-pstack-mode`。页面新建、打磨、审计或换风格按需加载 [UI 设计技能](skills/pstack-ui/SKILL.md)，离线使用随包的 Minimal UI Decider。知识库更新至上游提交 `a3c38a7`，含 55 条反 AI 味规则和 165 项验收条目；PStack 技能按需检索，并保留本模式的权限与验证边界。审计和仅方案不修改项目；纯后端任务不加载 UI 知识库；局部界面缺陷仍走原修复流程。完整 UI 交付分别记录真实工程、交互和视觉证据，无法实测的必要检查标为 `INCONCLUSIVE`。来源见 [第三方声明](THIRD_PARTY_NOTICES.md)。
 
 开发面向 npm 的新插件时，模式会按 [npm 插件发布流程](skills/pstack-runbook/references/npm-release.md) 生成适配项目的 GitHub Actions 配置。已有插件可直接说“给这个 npm 插件接入标准发布流程，保留现有 CI”。模板支持作用域包、OIDC、摘要复查和同步延迟重试。远端发布需明确授权。
@@ -53,7 +63,7 @@ psatck编程模式保留预设 ID `pstack` 和审查入口 `pstack_review`，公
 
 已有会话可能保留旧预设修订。旧独立验证预设不再提供，历史会话记录保留。停用策略会撤下新验证入口，但不撤销已开始的命令或已有会话；先结束验证任务再停用或更新，不继续把缺少策略的旧会话当作受限验证者。冷恢复在策略已启用时按原角色重新安装限制。
 
-兼容注意：同一 Host 进程内，已经绑定的 Agent 可保留其预设修订；进程重启后不会保存旧实现代码，冷恢复按记录的预设 ID 采用当时的定义。不能承诺升级后所有旧会话永远运行旧代码。因此候选仍须独立验证、保留稳定 bundle，并在回退后使用新建会话核对；不要依赖历史会话记录充当旧插件代码备份。
+兼容注意：同一 Host 进程内，已经绑定的 Agent 可保留其预设修订；进程重启后不会保存旧实现代码，冷恢复按记录的预设 ID 采用当时的定义。不能承诺升级后所有旧会话永远运行旧代码。因此候选仍须独立验证、保留稳定 bundle，并在回退后使用新建会话核对；不要依赖历史会话记录充当旧插件代码备份。新增能力依赖 DSH 0.3.0-rc.4 的官方包，旧 DSH 版本应继续使用 1.5.0-rc.6。
 
 ## 回归测试
 
@@ -86,6 +96,17 @@ if ($LASTEXITCODE -ne 0) { throw 'package check failed' }
 ```
 
 这些检查不等于真人视觉验收，也不证明任意模型会在所有项目中遵循技能指令；模型路由与实际应用效果另做场景验证。
+
+新增能力的宿主包解析检查使用安装版 Electron Node：
+
+```powershell
+$env:ELECTRON_RUN_AS_NODE = '1'
+$env:DSH_INSTALL_DIR = 'D:\AI\Deepseek Harness\resources\app.asar\dsh'
+$env:DSH_NODE_EXECUTABLE = 'D:\AI\Deepseek Harness\DeepSeek Harness.exe'
+& $env:DSH_NODE_EXECUTABLE test/capabilities-runtime.cjs
+```
+
+该检查确认官方包能从当前 DSH 安装锚点解析；调度和 Office provider 是否在具体 profile 激活，仍需在对应 Desktop 会话中单独记录。
 
 这是受 Poteto 的 PStack 启发的 DSH 适配版，使用原生 Agent 预设和技能机制。运行时无需安装 Cursor、`cursor-team-kit` 或 Bun。Benny、Cursor Cloud、`watch-pr` 和 TLA+ 工具链保留在上游。
 

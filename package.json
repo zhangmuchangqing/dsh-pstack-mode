@@ -1,6 +1,6 @@
 {
   "name": "dsh-pstack-mode",
-  "version": "1.5.0-rc.6",
+  "version": "1.5.0-rc.7",
   "type": "module",
   "description": "psatck coding mode for DeepSeek Harness: PStack engineering plus on-demand UI design.",
   "repository": {
@@ -20,7 +20,10 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "policy.js", "review-envelope.js", "review-runtime.js", "test/*.cjs", "eval", "cordis.patch.yml", "skills", "vendor/minimal-ui-decider", "THIRD_PARTY_NOTICES.md", "locale/*.json", "icon.svg", "LICENSE", "README.md", "CONTRIBUTING.md", "CHANGELOG.md"],
-  "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0 || >=0.3.0-rc.3 <0.4.0" },
+  "files": ["index.js", "policy.js", "review-envelope.js", "review-runtime.js", "test/*.cjs", "eval", "cordis.patch.yml", "skills", "vendor/minimal-ui-decider", "docs", "THIRD_PARTY_NOTICES.md", "locale/*.json", "icon.svg", "LICENSE", "README.md", "CONTRIBUTING.md", "CHANGELOG.md"],
+  "scripts": {
+    "test": "node test/preserve-docs.cjs && node test/npm-release.cjs && node test/ownership.cjs && node test/review-envelope.cjs && node test/preset-config.cjs && npm pack --dry-run --ignore-scripts --json | node test/package.cjs --pack"
+  },
+  "engines": { "dsh": ">=0.3.0-rc.4 <0.4.0" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }
