@@ -60,7 +60,7 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
     output: { schema: { type: 'object', additionalProperties: false, properties: { ok: { type: 'boolean', required: true } } }, render: () => [{ type: 'text', text: 'executed' }] },
     async execute() { bodies++; return { ok: true }; },
   }));
-  for (const name of ['read', 'pwsh', 'write', 'edit', 'apply_patch', 'subagent', 'pstack_review', 'plugin_manager', 'create_goal']) register(harness, name);
+  for (const name of ['read', 'pwsh', 'write', 'edit', 'apply_patch', 'win_bash', 'subagent', 'pstack_review', 'plugin_manager', 'create_goal', 'cordis_inspect', 'schedule_list', 'schedule_view', 'document_render', 'document_convert', 'document_recalculate', 'exit_plan_mode']) register(harness, name);
   const descriptor = provider => ({ type: 'subagent/descriptor', seq: 1, data: { version: 3, mode: 'continuable', provider, label: 'fixture' } });
   const makeAgent = (id, provider, options = {}) => {
     const events = provider ? [descriptor(provider)] : [];
@@ -86,6 +86,14 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
   check('own-scope allowed capability does not break restriction setup', () => assert(harness.tools.get('browser_tabs', review)));
   check('review retains read', () => assert(harness.tools.get('read', review)));
   check('review retains permission-governed shell', () => assert(harness.tools.get('pwsh', review)));
+  check('review does not receive persistent profile shell', () => assert.equal(harness.tools.get('win_bash', review), undefined));
+  check('review retains read-only Cordis inspection', () => assert(harness.tools.get('cordis_inspect', review)));
+  // bash/pwsh stay allowed for the existing one-shot shell contract. The
+  // persistent packages are omitted from the preset because this name-only
+  // guard cannot distinguish their same-name registrations.
+  for (const name of ['win_bash', 'schedule_list', 'schedule_view', 'document_render', 'document_convert', 'document_recalculate', 'exit_plan_mode']) {
+    check(`review hides ${name}`, () => assert.equal(harness.tools.get(name, review), undefined));
+  }
   const disposeLateAllowed = register(harness, 'read_image');
   check('later allowed global capability becomes visible', () => assert(harness.tools.get('read_image', review)));
   const disposeLateMutator = register(harness, 'late_mutator');
@@ -121,6 +129,15 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
     const result = await harness.tools.execute({ agent, calls: [{ type: 'tool-call', id: `call-${passed}`, name, arguments: '{}' }], signal: new AbortController().signal });
     return result.results[0].result;
   };
+  for (const name of ['win_bash', 'schedule_list', 'schedule_view', 'document_render', 'document_convert', 'document_recalculate', 'exit_plan_mode']) {
+    const dispose = register(review.ctx, name);
+    try {
+      const deniedOwnScope = await run(review, name);
+      check(`review guard denies own-scope ${name}`, () => assert.equal(deniedOwnScope.isError, true));
+    } finally {
+      dispose();
+    }
+  }
   const allowed = await run(review, 'read');
   check('native dispatch permits review read', () => assert.equal(allowed.isError, false));
   // Structured children receive their result tool on their own scope during setup.
@@ -305,11 +322,11 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
     assert(trail.includes('条目标 `[inherited]` 且 `verdict: INCONCLUSIVE`'));
   });
   const manifest = JSON.parse(fs.readFileSync(path.join(pkg, 'package.json'), 'utf8'));
-  check('DSH range accepts supported prerelease and stable upgrades without crossing 0.4', () => {
+  check('DSH range accepts the 0.3.0-rc.4 capability baseline without crossing 0.4', () => {
     const semver = r('semver');
     const range = manifest.engines.dsh;
-    for (const version of ['0.2.2-rc.5', '0.2.2', '0.2.9', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5', '0.3.0', '0.3.1']) assert(semver.satisfies(version, range), version);
-    for (const version of ['0.2.2-rc.4', '0.3.0-rc.2', '0.4.0-rc.1', '0.4.0']) assert(!semver.satisfies(version, range), version);
+    for (const version of ['0.3.0-rc.4', '0.3.0-rc.5', '0.3.0', '0.3.1']) assert(semver.satisfies(version, range), version);
+    for (const version of ['0.2.2-rc.5', '0.3.0-rc.3', '0.4.0-rc.1', '0.4.0']) assert(!semver.satisfies(version, range), version);
     assert(semver.satisfies(r('@deepseek-ai/dsh/package.json').version, range), 'installed DSH must satisfy the declared range');
   });
   check('runtime exports exist', () => { assert(fs.existsSync(path.join(pkg, manifest.exports['.']))); assert(manifest.files.includes('policy.js')); });
