@@ -2,6 +2,11 @@
 
 每节记录用户可见变化和重要兼容范围。不要改写已发布版本条目；新发布追加新节。
 
+## 1.5.0-rc.9 — 2026-12-29
+
+- 修复 DSH 0.4.0-rc.1 的安装兼容声明，保留 `next` 已有的计划、Cordis、调度和文档能力。
+- 移除 DSH 已退役的 `workflow` 行；保留 `subagent`、`subagent_fork` 和独立审查 `pstack_review`。可选结构化审查不再依赖已移除的 Host 提示词顺序或子代理 `outputSchema` 能力声明。
+
 ## 1.5.0-rc.7 — 2026-12-21
 
 - 为 `pstack` 预设接入经过运行时核对的计划模式、只读 `cordis_inspect`、受控调度，以及按 Office skill 激活的文档工具；保留 one-shot Bash/PowerShell。

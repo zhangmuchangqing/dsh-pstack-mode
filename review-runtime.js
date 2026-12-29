@@ -16,7 +16,9 @@ export function installEnvelopeRuntime(ctx, mode, resolvePackage) {
       if (isReviewSession(agent.session)) {
         // Never shadow an activation-owned structured schema from the Host.
         if (agent.ctx.tools.get('structured_output', agent)) return;
-        disposers.push(agent.ctx.systemPrompt.section({ name: 'pstack:review-envelope', order: agent.ctx.systemPrompt.getSectionOrder('STRUCTURED_OUTPUT'), text:
+        // This is PStack guidance, not the removed Host subagent schema section.
+        const order = agent.ctx.systemPrompt.getSectionOrder('PLAN_POLICY') + 1;
+        disposers.push(agent.ctx.systemPrompt.section({ name: 'pstack:review-envelope', order, text:
           `Review envelope mode ${mode}. Submit the current independent review using structured_output. This validates format, not observed truth. Keep the parent's taskId, target and check contract; do not invent hashes, identities or a passing result. If facts are missing, report the blocker to the parent. The original verification protocol and permissions still apply.` }));
         disposers.push(agent.ctx.tools.register({
           name: 'structured_output', host: 'independent',

@@ -85,7 +85,7 @@ export function apply(ctx, config = {}) {
   // Withdrawing this plugin also withdraws admission through pstack_review.
   ctx.subagents.registerProvider({
     name: REVIEW_PROVIDER,
-    capabilities: { agentOptions: true, agentPreset: true, outputSchema: true, depthLimit: true },
+    capabilities: { agentOptions: true, agentPreset: true, depthLimit: true },
     inheritsParentContext: false,
     continuable: true,
     // Pre-0.3 hosts still invoke this hook for a fresh review.

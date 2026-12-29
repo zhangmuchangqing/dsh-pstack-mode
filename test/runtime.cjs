@@ -322,12 +322,13 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
     assert(trail.includes('条目标 `[inherited]` 且 `verdict: INCONCLUSIVE`'));
   });
   const manifest = JSON.parse(fs.readFileSync(path.join(pkg, 'package.json'), 'utf8'));
-  check('DSH range accepts the 0.3.0-rc.4 capability baseline without crossing 0.4', () => {
+  check('DSH range accepts the 0.3.0-rc.4 baseline and the 0.4.0 RC line', () => {
     const semver = r('semver');
     const range = manifest.engines.dsh;
-    for (const version of ['0.3.0-rc.4', '0.3.0-rc.5', '0.3.0', '0.3.1']) assert(semver.satisfies(version, range), version);
-    for (const version of ['0.2.2-rc.5', '0.3.0-rc.3', '0.4.0-rc.1', '0.4.0']) assert(!semver.satisfies(version, range), version);
-    assert(semver.satisfies(r('@deepseek-ai/dsh/package.json').version, range), 'installed DSH must satisfy the declared range');
+    const accepts = version => semver.satisfies(version, range, { includePrerelease: true });
+    for (const version of ['0.3.0-rc.4', '0.3.0-rc.5', '0.3.0', '0.3.1', '0.4.0-rc.1', '0.4.0-rc.2', '0.4.0', '0.4.1']) assert(accepts(version), version);
+    for (const version of ['0.2.2-rc.5', '0.3.0-rc.3', '0.4.0-alpha.3', '0.5.0-alpha.1', '0.5.0']) assert(!accepts(version), version);
+    assert(accepts(r('@deepseek-ai/dsh/package.json').version), 'installed DSH must satisfy the declared range');
   });
   check('runtime exports exist', () => { assert(fs.existsSync(path.join(pkg, manifest.exports['.']))); assert(manifest.files.includes('policy.js')); });
   console.log(`\n${passed} integration checks passed; real installed DSH runtime ${r('@deepseek-ai/dsh/package.json').version}`);
