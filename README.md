@@ -1,13 +1,13 @@
 # psatck编程模式
 
-DeepSeek Harness 的单一编程预设，整合需求澄清、实现、审查、独立验证与证据报告。当前为 **1.5.0-rc.6**；修正 DSH 0.3 后续 rc/stable 版本误判为不兼容的问题，声明兼容 DSH **0.2.2-rc.5 及以上的 0.2.x**、**0.3.0-rc.3 及以上的 0.3.x**。本地运行回归已确认 0.3.0-rc.3 和 0.3.0-rc.4，更高版本仍需实测。原可选结构化回报仅在 **0.3.0-rc.2** 验证；0.2.2 和 0.3.0-rc.3 上的新能力未验证，不应启用。候选尚未通过真实模型 held-out 评测，不自动替换活动旧版。
+DeepSeek Harness 的单一编程预设，整合需求澄清、实现、审查、独立验证与证据报告。当前为 **1.5.0-rc.8**（npm `latest` 线），适配 **DSH 0.4.0-rc.1**，声明接受从该 RC 起的 0.4.x，并保留 **0.2.2-rc.5 起的 0.2.x** 和 **0.3.0-rc.3 起的 0.3.x**。本次回归使用 0.4.0-rc.1；其他版本不等同本次实测。尚未做真实模型 held-out 评测，不自动替换活动旧版。
 
 ## 安装
 
-DSH Desktop 在 **插件 → 添加插件** 中输入 `dsh-pstack-mode@1.5.0-rc.6`，安装并启用。普通 dsh web 可运行：
+DSH Desktop 在 **插件 → 添加插件** 中输入 `dsh-pstack-mode@1.5.0-rc.8`，安装并启用。普通 dsh web 可运行：
 
 ```sh
-dsh plugin --profile web add dsh-pstack-mode@1.5.0-rc.6
+dsh plugin --profile web add dsh-pstack-mode@1.5.0-rc.8
 ```
 
 也可克隆仓库后，在 **插件 → 添加插件** 中选择本地目录：
@@ -59,7 +59,7 @@ psatck编程模式保留预设 ID `pstack` 和审查入口 `pstack_review`，公
 
 ### 兼容保留增量
 
-原主剧本、七个技能、workflow/spawn/fork、UI 资料、npm 发布资源、独立角色白名单、旧 Trail schema 1 和默认模型继承均保留。新增投入档位只减少重复流程，不覆盖用户要求和旧风险门槛。详见 [兼容与评测](eval/README.md)。候选不默认启用 PTC、Tool Search、目录/输出截断或轻量模型路由。
+原主剧本、七个技能、spawn/fork、UI 资料、npm 发布资源、独立角色白名单、旧 Trail schema 1 和默认模型继承均保留。DSH 已移除 `workflow` 工具；多任务编排改为分项 `subagent` 委派。新增投入档位只减少重复流程，不覆盖用户要求和旧风险门槛。详见 [兼容与评测](eval/README.md)。候选不默认启用 PTC、Tool Search、目录/输出截断或轻量模型路由。
 
 Host 行 `pstack-review-policy` 可选配置 `reviewEnvelope: off | shadow | enforce`，默认 off，原配置文件未改。修改需通过正常 bundle 配置机制，不能用提示词代替。shadow/enforce 在新建 pstack 验证者内提供语义校验的 structured_output（不覆盖已有宿主结构工具），在其父 pstack Agent 提供 pstack_review_status。只读取父侧直接子会话，不扫描历史。该实验没有自动发布/自然语言完成硬阻断；签名与格式有效也不证明事实，Lead 必须核证据。要回退先结束当前验证，再恢复 off 并用新会话验证；不删除历史数据。旧稳定副本仍应保留。
 
