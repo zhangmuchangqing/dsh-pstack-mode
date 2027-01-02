@@ -25,5 +25,9 @@ jobs:
         run: node test/ownership.cjs
       - name: Check review envelope validation
         run: node test/review-envelope.cjs
+      - name: Check preset and project decision protocols
+        run: node test/preset-config.cjs && node test/judgment.cjs && node test/judgment-metrics.cjs
+      - name: Check UI routing and offline decision coverage
+        run: node test/ui-policy.cjs
       - name: Verify packaged files
         run: npm pack --dry-run --ignore-scripts --json | node test/package.cjs --pack

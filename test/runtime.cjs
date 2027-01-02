@@ -228,10 +228,16 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
   });
   const persona = config.plugins.find(row => row.id === 'persona').config.prefix;
   const runbook = fs.readFileSync(path.join(pkg, 'skills/pstack-runbook/SKILL.md'), 'utf8');
+  check('resident UI guidance preserves direction, scope and real validation', () => {
+    assert.match(persona, /explicit user direction.*project design and brand rules.*product goals.*generic taste/);
+    assert.match(persona, /Never default to templates.*minimalism.*Honor justified expressive styles/);
+    assert.match(persona, /local fixes local and audits read-only.*interactions, narrow layouts.*not screenshots alone/);
+    assert(!persona.includes('minimal-ui-decider/'), 'keep offline detail out of the persona');
+  });
   check('preset and runbook document opt-in UI routing', () => {
     assert.match(persona, /load pstack-ui only when the task needs UI design judgment/i);
-    assert.match(runbook, /纯后端、CLI、库任务不加载此技能或知识库/);
-    assert.match(runbook, /只读审计与仅方案不写项目文件/);
+    assert.match(runbook, /纯后端、CLI、库任务不加载该技能/);
+    assert.match(runbook, /仅方案与只读审计不写项目文件/);
   });
   const skillHost = new Context();
   try {
@@ -242,9 +248,9 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
       watch: false,
     });
     const options = { cwd: pkg };
-    const expectedSkills = ['pstack-blast-radius', 'pstack-correct', 'pstack-project', 'pstack-reflect', 'pstack-runbook', 'pstack-trail', 'pstack-ui'];
+    const expectedSkills = ['pstack-blast-radius', 'pstack-correct', 'pstack-judgment', 'pstack-project', 'pstack-reflect', 'pstack-runbook', 'pstack-trail', 'pstack-ui'];
     const catalog = await skillHost.skills.list(options);
-    check('isolated DSH catalog exposes all seven PStack skills and no vendor entry', () => {
+    check('isolated DSH catalog exposes all eight PStack skills and no vendor entry', () => {
       assert.deepEqual(catalog.map(entry => entry.name).sort(), expectedSkills);
     });
     const loaded = new Map();
@@ -259,6 +265,16 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
       });
       loaded.set(name, skill);
     }
+    check('judgment is discoverable on demand, with local records and blind-test resources', () => {
+      const judgment = loaded.get('pstack-judgment');
+      assert(judgment.invocation.userInvocable);
+      assert.match(loaded.get('pstack-runbook').content, /按需调用 `pstack-judgment`/);
+      assert.match(judgment.content, /DECISION NEEDED/);
+      for (const file of ['references/records.md', 'references/blind.md']) {
+        assert(judgment.content.includes(`](${file})`));
+        assert(fs.readFileSync(path.join(judgment.resourceBase.path, file), 'utf8').trim());
+      }
+    });
     check('loaded runbook routes npm plugins to the bundled release workflow', () => {
       const book = loaded.get('pstack-runbook');
       assert.match(book.content, /\]\(references\/npm-release\.md\)/);
@@ -271,6 +287,17 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
     });
     const ui = loaded.get('pstack-ui');
     const vendorRoot = path.join(pkg, 'vendor/minimal-ui-decider');
+    check('UI resource base resolves the offline policy before vendor recommendations', () => {
+      assert.match(ui.content, /先读 \[离线裁决表\]\(offline.md\)/);
+      const base = ui.resourceBase.path;
+      const policy = fs.readFileSync(path.join(base, 'offline.md'), 'utf8');
+      for (const file of ['anti-slop.md', 'checklist.md']) {
+        const relative = `../../vendor/minimal-ui-decider/references/${file}`;
+        assert(policy.includes(`](${relative})`));
+        assert(fs.statSync(path.resolve(base, relative)).isFile());
+      }
+      assert.match(policy, /不可豁免的是后果，不是造型/);
+    });
     check('UI skill supports explicit invocation and documents four modes', () => {
       assert(ui.invocation.userInvocable);
       assert.match(ui.content, /新建[\s\S]+打磨[\s\S]+审计[\s\S]+换风格/);
@@ -313,6 +340,42 @@ function check(name, assertion) { assertion(); passed++; console.log(`PASS ${nam
     });
   } finally {
     await skillHost.fiber.dispose();
+  }
+  // Inspect what actually reaches a local adapter, after the DSH stream pipeline.
+  const isolated = new Context();
+  try {
+    const llm = r('@deepseek-ai/dsh-llm');
+    const { runBlindCase } = await import('../eval/blind.mjs');
+    const received = [];
+    await isolated.plugin(llm.default ?? llm);
+    await isolated.plugin({ inject: ['llm'], apply(ctx) {
+      ctx.llm.registerAdapter(['blind-fixture'], new class extends llm.LlmAdapter {
+        async *stream(request) {
+          received.push(request);
+          yield { type: 'block-start', index: 0, blockType: 'text' };
+          yield { type: 'text-delta', index: 0, text: 'fixture reply' };
+          yield { type: 'block-end', index: 0, block: { type: 'text', text: 'fixture reply' } };
+          yield { type: 'finish', reason: { kind: 'stop' } };
+        }
+      });
+    } });
+    const input = { scenario: 'offline', options: ['save', 'wait'], principles: ['DP-7'], goals: [] };
+    const result = await runBlindCase(input, {
+      provider: 'blind-fixture', model: 'echo', stream: request => isolated.llm.stream(request),
+      isolation: { fresh: true, noRetrieval: true, noAnswerAccess: true, neutralReviewed: true, proof: 'PRIVATE-CONTROL' },
+    });
+    check('real DSH stream delivers only the neutral packet to a tool-free local fixture', () => {
+      assert.deepEqual(result, { status: 'UNSCORED', reply: 'fixture reply' });
+      assert.equal(received.length, 1);
+      const [request] = received;
+      assert.equal(request.sessionId, undefined);
+      assert.equal(request.tools?.length ?? 0, 0);
+      assert.equal(request.messages.length, 1);
+      assert.deepEqual(JSON.parse(request.messages[0].content[0].text), input);
+      assert(!JSON.stringify(request).includes('PRIVATE-CONTROL'));
+    });
+  } finally {
+    await isolated.fiber.dispose();
   }
   const verification = fs.readFileSync(path.join(pkg, 'skills/pstack-runbook/references/verification.md'), 'utf8');
   check('release keeps separate baseline and target gates', () => { assert(verification.includes('发布或用户明确要求前后对比时，必须分别检查')); assert(verification.includes('将基线检查单独标为 `INCONCLUSIVE`')); });

@@ -11,7 +11,7 @@ const contains = (file, pieces) => pieces.forEach(piece => assert(read(file).inc
 async function main() {
   contains('skills/pstack-runbook/SKILL.md', [
     '仅调查／仅方案／实施', '主剧本 / 允许改动的范围 / 明确不做的内容 / 验收谓词与真实运行入口',
-    '发布就绪', 'pstack_review', '最终差异', '停止请求优先',
+    '上述高影响改动与独立验证门槛见 [验证协议](references/verification.md)', '最终差异', '停止请求优先',
   ]);
   contains('skills/pstack-runbook/references/clarification.md', ['已回答且仍适用的决策不再问', '跳过不是批准', '未答、沉默、超时也不是批准']);
   contains('skills/pstack-runbook/references/build.md', [
@@ -40,7 +40,7 @@ async function main() {
   ]);
   const manifest = JSON.parse(read('package.json'));
   assert.equal(manifest.name, 'dsh-pstack-mode');
-  assert.equal(manifest.version, '1.5.0-rc.9');
+  assert.equal(manifest.version, '1.6.0-rc.1');
   assert.equal(manifest.private, undefined);
   assert.equal(manifest.license, 'MIT');
   assert.equal(manifest.engines.dsh, '>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0');
@@ -55,7 +55,7 @@ async function main() {
     'node test/ownership.cjs', 'node test/review-envelope.cjs',
     'npm pack --dry-run --ignore-scripts --json | node test/package.cjs --pack',
   ]);
-  for (const skill of ['runbook', 'ui', 'project', 'blast-radius', 'trail', 'correct', 'reflect']) {
+  for (const skill of ['runbook', 'ui', 'project', 'blast-radius', 'trail', 'correct', 'reflect', 'judgment']) {
     contains(`skills/pstack-${skill}/SKILL.md`, [`name: pstack-${skill}`]);
   }
   for (const file of ['test/runtime.cjs', 'test/lifecycle.cjs', 'test/package.cjs', 'test/npm-release.cjs', 'THIRD_PARTY_NOTICES.md', 'skills/pstack-runbook/npm-release/setup.mjs']) assert(fs.statSync(path.join(root, file)).isFile());

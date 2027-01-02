@@ -1,16 +1,16 @@
 # psatck编程模式
 
-DeepSeek Harness 的单一编程预设，整合需求澄清、实现、审查、独立验证与证据报告。当前为 **1.5.0-rc.9**（npm `next` 线），适配 **DSH 0.4.0-rc.1**，声明接受从该 RC 起的 0.4.x，并保留 **0.3.0-rc.4 起的 0.3.x**。本次回归使用 0.4.0-rc.1；其他版本不等同本次实测。候选尚未通过真实模型 held-out 评测，不自动替换活动旧版。
+DeepSeek Harness 的单一编程预设，整合需求澄清、实现、审查、独立验证与证据报告。当前源码为 **1.6.0-rc.1 本地候选**，基于 1.5.0-rc.9。兼容声明保留 DSH 0.4.0-rc.1 起的 0.4.x 与 0.3.0-rc.4 起的 0.3.x，不等于全版本实测。候选尚未通过真实模型 held-out 评测，不自动替换活动旧版。
 
 ## 安装
 
-DSH Desktop 在 **插件 → 添加插件** 中输入 `dsh-pstack-mode@1.5.0-rc.9`，安装并启用。普通 dsh web 可运行：
+试用 1.6 请在 **插件 → 添加插件** 中选择包含此版本的本地 bundle 目录，启用后新建 `pstack` 会话。下列 npm 命令仅安装 **1.5 基线**，不是 1.6 候选：
 
 ```sh
 dsh plugin --profile web add dsh-pstack-mode@1.5.0-rc.9
 ```
 
-也可克隆仓库后，在 **插件 → 添加插件** 中选择本地目录：
+也可克隆仓库后，核对分支和版本，再选择本地目录（默认分支不保证包含本候选）：
 
 ```sh
 git clone https://github.com/zhangmuchangqing/dsh-pstack-mode.git
@@ -32,6 +32,10 @@ git clone https://github.com/zhangmuchangqing/dsh-pstack-mode.git
 
 直接描述要完成的事情，给出验收条件更好。预设先选剧本，再按任务风险安排调查、实现、复查和验证。
 
+### 项目决策层（1.6 候选）
+
+例如「评估是否值得加缓存，先别写代码」只给判断；「按项目约定优化搜索，不能影响实时性」则分别检查功能、速度和数据新鲜度。相关取舍由 [pstack-judgment](skills/pstack-judgment/SKILL.md) 按需处理，不要求迁移或初始化。说「本次停用项目研判」即可对当前任务沿用旧流程，不影响必要验证。详见 [项目资料、决策盲测与上线条件](docs/project-judgment.md)。
+
 ## 增强能力（1.5.0-rc.7）
 
 PStack 现在按实际宿主能力接入五项增强能力，完整边界和验证方式见 [增强能力策略](docs/pstack-enhanced-capabilities.md)：
@@ -42,7 +46,11 @@ PStack 现在按实际宿主能力接入五项增强能力，完整边界和验�
 - **持久终端**：DSH 0.3.0-rc.4 提供 persistent Bash/PowerShell 包，但它们注册的 `bash`/`pwsh` 与 PStack one-shot shell 同名，无法在当前单一 preset 中安全地区分实现 Agent 和 `pstack_review`。因此 rc.7 默认保留 one-shot shell，持久终端记录为待独立 profile/preset 的 `INCONCLUSIVE` 能力。详见 [持久终端策略](docs/persistent-terminal-policy.md)。
 - **文档工具**：PStack 挂载 `dsh-skill-office` provider；成功加载 `office` skill 后才启用 `document_render`、`document_convert`、`document_recalculate`。这些工具还要求宿主一次性提供 Office kit；转换结果仍需 shell 复制到工作区；没有 skill/provider/Office provider 时必须报告宿主限制，不伪造成功。
 
-psatck编程模式保留预设 ID `pstack` 和审查入口 `pstack_review`，公开包名为 `dsh-pstack-mode`。页面新建、打磨、审计或换风格按需加载 [UI 设计技能](skills/pstack-ui/SKILL.md)，离线使用随包的 Minimal UI Decider。知识库更新至上游提交 `a3c38a7`，含 55 条反 AI 味规则和 165 项验收条目；PStack 技能按需检索，并保留本模式的权限与验证边界。审计和仅方案不修改项目；纯后端任务不加载 UI 知识库；局部界面缺陷仍走原修复流程。完整 UI 交付分别记录真实工程、交互和视觉证据，无法实测的必要检查标为 `INCONCLUSIVE`。来源见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+### UI 设计决策（1.6 候选）
+
+预设 ID `pstack` 和审查入口 `pstack_review` 不变。页面新建、打磨、审计或换风格时按需加载 [UI 设计技能](skills/pstack-ui/SKILL.md)。用户指定蓝紫渐变和玻璃时保留方向，核对最亮背景的可读性和交互；只说“高级”时不自行套用特效，也不强制极简。用户明确方向优先，其次看适用设计系统及品牌、产品目标与使用场景，不能靠通用偏好代替依据。
+
+随包 Minimal UI Decider 保留上游 `a3c38a7` 快照。[离线裁决表](skills/pstack-ui/offline.md) 将 55 条规则和 165 项验收归入十个主题，合并重复检查，分清风格信号与不可豁免的实际缺陷。审计和仅方案不修改项目；纯后端不加载 UI 知识库；局部缺陷走原修复流程。完整 UI 交付分别记录工程、交互、视觉证据，无法实测的必要检查标为 `INCONCLUSIVE`。来源见 [第三方声明](THIRD_PARTY_NOTICES.md)。
 
 开发面向 npm 的新插件时，模式会按 [npm 插件发布流程](skills/pstack-runbook/references/npm-release.md) 生成适配项目的 GitHub Actions 配置。已有插件可直接说“给这个 npm 插件接入标准发布流程，保留现有 CI”。模板支持作用域包、OIDC、摘要复查和同步延迟重试。远端发布需明确授权。
 
@@ -77,7 +85,7 @@ Host 行 `pstack-review-policy` 可选配置 `reviewEnvelope: off | shadow | enf
 
 `test/revision-rollback.cjs <旧版包绝对目录>` 同样使用安装版 Electron Node；它在隔离 Cordis registry 中验证旧定义→候选定义→旧定义的修订保留及新 Agent 绑定，零模型调用，只含真实 persona/review 子列表，不等于完整 profile 安装或跨进程回退验收。
 
-- [运行时回归](test/runtime.cjs)：真实 Cordis 作用域、工具注册和派发、验证限制及七个技能的发现与加载。
+- [运行时回归](test/runtime.cjs)：真实 Cordis 作用域、工具注册和派发、验证限制及八个技能的发现与加载。
 - [生命周期回归](test/lifecycle.cjs)：真实 `pstack_review` 创建、持久化及冷恢复；只使用隔离临时数据和本地测试模型，不调用远端模型。
 - [包内容检查](test/package.cjs)：核对上游快照、文档链接与打包内容。
 

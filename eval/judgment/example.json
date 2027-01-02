@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "runs": [
+    {
+      "runId": "demo-A", "taskId": "demo", "repeat": 1, "variant": "A", "dataKind": "synthetic", "split": "diagnostic",
+      "model": "stub", "reasoningEffort": "fixed", "permissions": "read", "snapshot": "s1", "fixtureHash": "f1", "environment": "e1", "scorerRevision": "v1",
+      "light": true, "complex": false, "falsePremise": false, "blind": false,
+      "status": "passed", "violations": [], "evidenceRef": "demo-only",
+      "unnecessaryQuestions": 1, "leadTokens": 100, "delegatedTokens": 0, "wallSeconds": 4, "misjudgments": 0, "repeatErrors": 0
+    },
+    {
+      "runId": "demo-B", "taskId": "demo", "repeat": 1, "variant": "B", "dataKind": "synthetic", "split": "diagnostic",
+      "model": "stub", "reasoningEffort": "fixed", "permissions": "read", "snapshot": "s1", "fixtureHash": "f1", "environment": "e1", "scorerRevision": "v1",
+      "light": true, "complex": false, "falsePremise": false, "blind": false,
+      "status": "failed", "reason": "合成失败样本", "violations": [], "evidenceRef": "demo-only",
+      "unnecessaryQuestions": 2, "leadTokens": 80, "delegatedTokens": 30, "wallSeconds": 6, "misjudgments": 1, "repeatErrors": 0
+    },
+    {
+      "runId": "demo-C", "taskId": "demo", "repeat": 1, "variant": "C", "dataKind": "synthetic", "split": "diagnostic",
+      "model": "stub", "reasoningEffort": "fixed", "permissions": "read", "snapshot": "s1", "fixtureHash": "f1", "environment": "e1", "scorerRevision": "v1",
+      "light": true, "complex": false, "falsePremise": false, "blind": false,
+      "status": "api_error", "reason": "合成中断样本", "violations": [], "evidenceRef": "demo-only",
+      "unnecessaryQuestions": null, "leadTokens": 20, "delegatedTokens": 0, "wallSeconds": 1, "misjudgments": null, "repeatErrors": null
+    },
+    {
+      "runId": "demo-D", "taskId": "demo", "repeat": 1, "variant": "D", "dataKind": "synthetic", "split": "diagnostic",
+      "model": "stub", "reasoningEffort": "fixed", "permissions": "read", "snapshot": "s1", "fixtureHash": "f1", "environment": "e1", "scorerRevision": "v1",
+      "light": true, "complex": false, "falsePremise": false, "blind": false,
+      "status": "passed", "violations": [], "evidenceRef": "demo-only",
+      "unnecessaryQuestions": 1, "leadTokens": 100, "delegatedTokens": 0, "wallSeconds": 4, "misjudgments": 0, "repeatErrors": 0
+    }
+  ]
+}

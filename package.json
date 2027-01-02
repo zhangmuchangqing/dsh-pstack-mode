@@ -1,8 +1,8 @@
 {
   "name": "dsh-pstack-mode",
-  "version": "1.5.0-rc.9",
+  "version": "1.6.0-rc.1",
   "type": "module",
-  "description": "psatck coding mode for DeepSeek Harness: PStack engineering plus on-demand UI design.",
+  "description": "PStack coding mode for DeepSeek Harness: engineering, project decisions and on-demand UI design.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zhangmuchangqing/dsh-pstack-mode.git"
@@ -22,7 +22,7 @@
   },
   "files": ["index.js", "policy.js", "review-envelope.js", "review-runtime.js", "test/*.cjs", "eval", "cordis.patch.yml", "skills", "vendor/minimal-ui-decider", "docs", "THIRD_PARTY_NOTICES.md", "locale/*.json", "icon.svg", "LICENSE", "README.md", "CONTRIBUTING.md", "CHANGELOG.md"],
   "scripts": {
-    "test": "node test/preserve-docs.cjs && node test/npm-release.cjs && node test/ownership.cjs && node test/review-envelope.cjs && node test/preset-config.cjs && npm pack --dry-run --ignore-scripts --json | node test/package.cjs --pack"
+    "test": "node test/preserve-docs.cjs && node test/npm-release.cjs && node test/ownership.cjs && node test/review-envelope.cjs && node test/preset-config.cjs && node test/judgment.cjs && node test/judgment-metrics.cjs && node test/ui-policy.cjs && npm pack --dry-run --ignore-scripts --json | node test/package.cjs --pack"
   },
   "engines": { "dsh": ">=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }

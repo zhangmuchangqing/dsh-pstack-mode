@@ -32,7 +32,7 @@ for (const file of ['docs/pstack-enhanced-capabilities.md', 'docs/persistent-ter
   assert(fs.statSync(path.join(root, file)).isFile(), file);
 }
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-assert.equal(manifest.version, '1.5.0-rc.9');
+assert.equal(manifest.version, '1.6.0-rc.1');
 assert.equal(manifest.engines.dsh, '>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0');
 assert(manifest.files.includes('docs'), 'docs directory is packaged');
 console.log('PASS PStack preset declares plan, Cordis, schedule and document capabilities while retaining one-shot shell tools');
