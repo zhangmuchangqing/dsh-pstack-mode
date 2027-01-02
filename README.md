@@ -1,19 +1,21 @@
 # psatck编程模式
 
-DeepSeek Harness 的单一编程预设，整合需求澄清、实现、审查、独立验证与证据报告。当前源码为 **1.6.0-rc.1 本地候选**，基于 1.5.0-rc.9。兼容声明保留 DSH 0.4.0-rc.1 起的 0.4.x 与 0.3.0-rc.4 起的 0.3.x，不等于全版本实测。候选尚未通过真实模型 held-out 评测，不自动替换活动旧版。
+**1.6.0-rc.1 更新**：新增项目决策层：先查依据再取舍，并分别验证功能、效果与回归。UI 按用户和项目依据选风格，不机械套用或禁用。规则已去重，旧项目无需迁移。
+
+这是基于 1.5.0-rc.9 的 DeepSeek Harness 编程预设候选版。兼容声明保留 DSH 0.4.0-rc.1 起的 0.4.x 与 0.3.0-rc.4 起的 0.3.x，不等于全版本实测。尚未完成真实模型保留集评测。
 
 ## 安装
 
-试用 1.6 请在 **插件 → 添加插件** 中选择包含此版本的本地 bundle 目录，启用后新建 `pstack` 会话。下列 npm 命令仅安装 **1.5 基线**，不是 1.6 候选：
+当 npm 官方源可查到此版本后，在 **插件 → 添加插件** 中输入 `dsh-pstack-mode@1.6.0-rc.1`。使用 Web 版也可运行：
 
 ```sh
-dsh plugin --profile web add dsh-pstack-mode@1.5.0-rc.9
+dsh plugin --profile web add dsh-pstack-mode@1.6.0-rc.1
 ```
 
-也可克隆仓库后，核对分支和版本，再选择本地目录（默认分支不保证包含本候选）：
+也可直接检出对应版本标签，再选择本地目录：
 
 ```sh
-git clone https://github.com/zhangmuchangqing/dsh-pstack-mode.git
+git clone --branch v1.6.0-rc.1 --depth 1 https://github.com/zhangmuchangqing/dsh-pstack-mode.git
 ```
 
 1. 在 DeepSeek Harness 中打开 **插件 → 添加插件**，选择本地目录安装，并选中克隆得到的 `dsh-pstack-mode` 目录。
